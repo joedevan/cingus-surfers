@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cingus-surfers-v2';
+const CACHE_NAME = 'cingus-surfers-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
