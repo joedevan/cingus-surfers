@@ -101,11 +101,11 @@
     }
 
     /* ==============================
-       2. SCREEN PILIH KARAKTER
+       2. SCREEN PILIH KARAKTER & LEVEL
     ============================== */
     #selectScreen {
       background: radial-gradient(circle at top, #1A4B84 0%, #0B192C 75%);
-      padding: 18px;
+      padding: 16px;
       overflow-y: auto;
     }
     .select-card {
@@ -114,7 +114,7 @@
       background: rgba(15, 31, 56, 0.92);
       border: 1px solid rgba(125, 211, 252, 0.22);
       border-radius: 20px;
-      padding: 20px 16px;
+      padding: 18px 16px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
       text-align: center;
     }
@@ -131,28 +131,28 @@
       color: #F8FAFC;
     }
     .select-subtitle {
-      margin: 0 0 16px;
-      font-size: 13px;
+      margin: 0 0 14px;
+      font-size: 12.5px;
       color: #94A3B8;
       text-align: left;
     }
     .char-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 11px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .char-item {
       position: relative;
       background: #0B192C;
       border: 2px solid rgba(148, 163, 184, 0.25);
       border-radius: 14px;
-      padding: 12px 8px;
+      padding: 11px 8px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: border-color 0.2s, transform 0.15s, background 0.2s;
     }
     .char-item:active { transform: scale(0.96); }
@@ -175,8 +175,8 @@
     }
     .char-item.selected .char-badge { display: inline-block; }
     .char-thumb {
-      width: 60px;
-      height: 60px;
+      width: 56px;
+      height: 56px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -197,6 +197,52 @@
       font-size: 11px;
       color: #94A3B8;
     }
+
+    /* Pemilih Level Kesulitan */
+    .diff-section {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .diff-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #CBD5E1;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .diff-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .diff-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      background: #0B192C;
+      color: #CBD5E1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .diff-btn:active { transform: scale(0.96); }
+    .diff-btn.active[data-diff="easy"] {
+      border-color: #4ADE80;
+      background: rgba(74, 222, 128, 0.18);
+      color: #86EFAC;
+    }
+    .diff-btn.active[data-diff="normal"] {
+      border-color: #FACC15;
+      background: rgba(250, 204, 21, 0.18);
+      color: #FEF08A;
+    }
+    .diff-btn.active[data-diff="pro"] {
+      border-color: #F87171;
+      background: rgba(248, 113, 113, 0.18);
+      color: #FECACA;
+    }
+
     .btn-start {
       width: 100%;
       padding: 14px;
@@ -268,6 +314,11 @@
       gap: 8px;
       pointer-events: auto;
     }
+    .hud-title-wrap {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
     .hud-title {
       font-size: 19px;
       font-weight: 900;
@@ -279,6 +330,18 @@
         -2px  2px 0 #C2410C,
          2px  2px 0 #C2410C,
          0px  3px 6px rgba(0,0,0,0.35);
+    }
+    .hud-level-pill {
+      display: inline-block;
+      margin-top: 3px;
+      align-self: flex-start;
+      background: rgba(15, 23, 42, 0.68);
+      color: #86EFAC;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
     }
     .hud-right {
       display: flex;
@@ -331,7 +394,7 @@
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       color: #F8FAFC;
       font-size: 11.5px;
       font-weight: 600;
@@ -514,7 +577,6 @@
   <section id="splashScreen" class="screen active">
     <div class="splash-logo">
       <svg width="64" height="64" viewBox="0 0 64 64">
-        <!-- Ikon Pelari Bertopi -->
         <circle cx="32" cy="20" r="11" fill="#FDE68A" stroke="#1E293B" stroke-width="2.5"/>
         <path d="M21 18 C21 10 43 10 43 18 Z" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/>
         <rect x="25" y="15" width="14" height="4" rx="2" fill="#94A3B8"/>
@@ -532,7 +594,7 @@
   </section>
 
   <!-- =============================
-       2. SCREEN PILIH KARAKTER
+       2. SCREEN PILIH KARAKTER & LEVEL
   ============================== -->
   <section id="selectScreen" class="screen">
     <div class="select-card">
@@ -540,14 +602,13 @@
         <h2>Pilih Karakter</h2>
         <button class="btn-hud" id="btnSettingsSelect" aria-label="Pengaturan Custom">⚙️ Custom</button>
       </div>
-      <p class="select-subtitle">Pilih pelari favoritmu dulu, lalu klik START untuk langsung lari di rel!</p>
+      <p class="select-subtitle">Pilih pelari favoritmu dulu, lalu klik START untuk langsung main!</p>
 
       <div class="char-grid">
-        <!-- Karakter 1: Cingus Merah -->
         <div class="char-item" data-char="red">
           <span class="char-badge">PILIHAN</span>
           <div class="char-thumb">
-            <svg width="54" height="58" viewBox="0 0 64 64">
+            <svg width="52" height="56" viewBox="0 0 64 64">
               <circle cx="32" cy="19" r="11" fill="#FDE68A" stroke="#1E293B" stroke-width="2.5"/>
               <path d="M21 17 C21 9 43 9 43 17 Z" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/>
               <rect x="22" y="30" width="20" height="19" rx="6" fill="#2DD4BF" stroke="#1E293B" stroke-width="2.5"/>
@@ -560,11 +621,10 @@
           <div class="char-hint">Topi Merah & Tas</div>
         </div>
 
-        <!-- Karakter 2: Cingus Biru -->
         <div class="char-item" data-char="blue">
           <span class="char-badge">PILIHAN</span>
           <div class="char-thumb">
-            <svg width="54" height="58" viewBox="0 0 64 64">
+            <svg width="52" height="56" viewBox="0 0 64 64">
               <circle cx="32" cy="19" r="11" fill="#FDE68A" stroke="#1E293B" stroke-width="2.5"/>
               <path d="M21 17 C21 9 43 9 43 17 Z" fill="#0EA5E9" stroke="#1E293B" stroke-width="2.5"/>
               <rect x="22" y="30" width="20" height="19" rx="6" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
@@ -577,11 +637,10 @@
           <div class="char-hint">Pelari Cepat</div>
         </div>
 
-        <!-- Karakter 3: Cingus Hijau -->
         <div class="char-item" data-char="green">
           <span class="char-badge">PILIHAN</span>
           <div class="char-thumb">
-            <svg width="54" height="58" viewBox="0 0 64 64">
+            <svg width="52" height="56" viewBox="0 0 64 64">
               <circle cx="32" cy="19" r="11" fill="#FDE68A" stroke="#1E293B" stroke-width="2.5"/>
               <path d="M21 17 C21 9 43 9 43 17 Z" fill="#22C55E" stroke="#1E293B" stroke-width="2.5"/>
               <rect x="22" y="30" width="20" height="19" rx="6" fill="#A855F7" stroke="#1E293B" stroke-width="2.5"/>
@@ -594,7 +653,6 @@
           <div class="char-hint">Gaya Sporty</div>
         </div>
 
-        <!-- Karakter 4: Foto Custom -->
         <div class="char-item" data-char="custom" id="customCharCard">
           <span class="char-badge">PILIHAN</span>
           <div class="char-thumb" id="customCardThumb">
@@ -602,6 +660,16 @@
           </div>
           <div class="char-name">Foto Custom</div>
           <div class="char-hint" id="customCardHint">Ketuk untuk pasang</div>
+        </div>
+      </div>
+
+      <!-- Pilihan Level (Default: EASY) -->
+      <div class="diff-section">
+        <span class="diff-label">Level Kecepatan:</span>
+        <div class="diff-row">
+          <button type="button" class="diff-btn active" data-diff="easy">🟢 EASY</button>
+          <button type="button" class="diff-btn" data-diff="normal">🟡 NORMAL</button>
+          <button type="button" class="diff-btn" data-diff="pro">🔴 PRO</button>
         </div>
       </div>
 
@@ -618,7 +686,10 @@
       <div class="hud-top">
         <div class="hud-left">
           <button class="btn-hud" id="btnBackSelect" aria-label="Ganti Karakter">←</button>
-          <div class="hud-title" id="titleDisplay">CINGUS</div>
+          <div class="hud-title-wrap">
+            <div class="hud-title" id="titleDisplay">CINGUS</div>
+            <span class="hud-level-pill" id="hudLevelPill">EASY</span>
+          </div>
         </div>
         <div class="hud-right">
           <div class="score-pill">
@@ -633,7 +704,6 @@
 
       <div class="swipe-hint" id="swipeHint">Geser ← → Pindah Rel &bull; ↑ Lompat &bull; ↓ Meluncur</div>
 
-      <!-- Layar Game Over -->
       <div class="gameover-overlay" id="gameOverOverlay">
         <div class="gameover-card">
           <h2>GAME OVER</h2>
@@ -769,8 +839,15 @@
     const gameScreen = document.getElementById('gameScreen');
     const metaTheme = document.querySelector('meta[name="theme-color"]');
 
-    let currentScreen = 'splash'; // splash | select | game
-    let selectedChar = null;      // null | 'red' | 'blue' | 'green' | 'custom'
+    let currentScreen = 'splash';
+    let selectedChar = null;
+    let selectedDiff = 'easy'; // default EASY
+
+    const DIFF_CONFIG = {
+      easy:   { label: 'EASY',   color: '#86EFAC', startSpeed: 10.5, maxSpeed: 17.5, accel: 0.0035, spawnScale: 1.55 },
+      normal: { label: 'NORMAL', color: '#FEF08A', startSpeed: 14.5, maxSpeed: 24.0, accel: 0.0060, spawnScale: 1.15 },
+      pro:    { label: 'PRO',    color: '#FECACA', startSpeed: 18.0, maxSpeed: 31.0, accel: 0.0085, spawnScale: 0.92 }
+    };
 
     function showScreen(name) {
       currentScreen = name;
@@ -938,13 +1015,15 @@
     }
 
     // ==============================
-    // 5. LOGIKA PILIH KARAKTER & START
+    // 5. LOGIKA PILIH KARAKTER, LEVEL & START
     // ==============================
     const charItems = document.querySelectorAll('.char-item');
+    const diffBtns = document.querySelectorAll('.diff-btn');
     const btnStart = document.getElementById('btnStart');
     const selectNote = document.getElementById('selectNote');
     const customCardThumb = document.getElementById('customCardThumb');
     const customCardHint = document.getElementById('customCardHint');
+    const hudLevelPill = document.getElementById('hudLevelPill');
 
     let customCharImg = null;
 
@@ -965,6 +1044,13 @@
       item.addEventListener('click', () => selectCharacter(item.dataset.char));
     });
 
+    diffBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedDiff = btn.dataset.diff;
+        diffBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
     btnStart.addEventListener('click', () => {
       if (!selectedChar) return;
       ensureAudioCtx();
@@ -983,14 +1069,14 @@
     // ==============================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
-    const W = canvas.width;   // 450
-    const H = canvas.height;  // 800
+    const W = canvas.width;
+    const H = canvas.height;
 
     const HORIZON_Y = 255;
     const CAM_Y = 405;
     const CAM_Z = -400;
     const FOV = 400;
-    const LANE_W = 132;       // jarak antar jalur di dunia 3D
+    const LANE_W = 132;
     const MAX_Z = 2200;
 
     const scoreValEl = document.getElementById('scoreVal');
@@ -1001,26 +1087,27 @@
     const goHighEl = document.getElementById('goHigh');
     const goCoinsEl = document.getElementById('goCoins');
 
-    let gameState = 'IDLE'; // IDLE | PLAYING | GAMEOVER
+    let gameState = 'IDLE';
     let isPaused = false;
     let gameOverTime = 0;
 
     let score = 0;
     let coinsCollected = 0;
     let highScore = Number(localStorage.getItem('cs_hi') || 0);
-    let speed = 17;         // unit Z per frame
+    let speed = 10.5;
     let worldDist = 0;
     let frameCount = 0;
     let camX = 0;
     let shakeTimer = 0;
 
+    // Lompatan dibuat lebih tinggi & melayang lebih lama agar mudah dimainkan
     const player = {
-      lane: 0,              // -1, 0, 1
+      lane: 0,
       wx: 0,
       wy: 0,
       vy: 0,
-      gravity: 1.05,
-      jumpPower: 18.5,
+      gravity: 0.78,
+      jumpPower: 20.5,
       grounded: true,
       sliding: false,
       slideTimer: 0,
@@ -1070,13 +1157,17 @@
     }
 
     function startGameImmediately() {
+      const cfg = DIFF_CONFIG[selectedDiff] || DIFF_CONFIG.easy;
       score = 0;
       coinsCollected = 0;
-      speed = 17;
+      speed = cfg.startSpeed;
       worldDist = 0;
       frameCount = 0;
       camX = 0;
       shakeTimer = 0;
+
+      hudLevelPill.textContent = cfg.label;
+      hudLevelPill.style.color = cfg.color;
 
       player.lane = 0;
       player.wx = 0;
@@ -1089,16 +1180,15 @@
 
       obstacles = [];
       coins = [];
-      spawnDist = 380;
+      spawnDist = 480 * cfg.spawnScale;
 
-      // Barisan koin pembuka di jalur tengah agar langsung seru
-      addCoinLine(0, 520, 6, 95, 22);
+      addCoinLine(0, 560, 6, 95, 22);
 
       scoreValEl.textContent = '00000';
       coinValEl.textContent = '0';
       gameOverOverlay.classList.remove('open');
       swipeHintEl.classList.remove('hidden');
-      setTimeout(() => swipeHintEl.classList.add('hidden'), 3500);
+      setTimeout(() => swipeHintEl.classList.add('hidden'), 4000);
 
       isPaused = false;
       gameState = 'PLAYING';
@@ -1117,34 +1207,73 @@
     }
 
     function spawnWave() {
+      const cfg = DIFF_CONFIG[selectedDiff] || DIFF_CONFIG.easy;
       const startZ = MAX_Z;
-      const pattern = Math.floor(Math.random() * 5);
 
+      // Mode EASY: pola rintangan lebih renggang & ramah anak
+      if (selectedDiff === 'easy') {
+        const easyPattern = Math.floor(Math.random() * 4);
+        if (easyPattern === 0) {
+          // 1 palang lompat di jalur acak + koin melengkung di atasnya
+          const l = [-1, 0, 1][Math.floor(Math.random() * 3)];
+          obstacles.push({ type: 'hurdle', lane: l, zFront: startZ, length: 30 });
+          addCoinLine(l, startZ - 90, 3, 90, 95);
+          spawnDist = 660 * cfg.spawnScale;
+        } else if (easyPattern === 1) {
+          // 1 kereta saja di satu jalur, 2 jalur lain bebas + koin
+          const trainLane = [-1, 0, 1][Math.floor(Math.random() * 3)];
+          obstacles.push({ type: 'train', lane: trainLane, zFront: startZ, length: 360, color: trainLane <= 0 ? 'blue' : 'red' });
+          const safeLanes = [-1, 0, 1].filter((x) => x !== trainLane);
+          const coinLane = safeLanes[Math.floor(Math.random() * safeLanes.length)];
+          addCoinLine(coinLane, startZ + 20, 5, 90, 24);
+          spawnDist = 700 * cfg.spawnScale;
+        } else if (easyPattern === 2) {
+          // 1 palang kuning (slide) + 2 jalur lain aman
+          const barLane = [-1, 0, 1][Math.floor(Math.random() * 3)];
+          obstacles.push({ type: 'highbar', lane: barLane, zFront: startZ, length: 30 });
+          addCoinLine(barLane, startZ - 40, 4, 85, 22);
+          spawnDist = 660 * cfg.spawnScale;
+        } else {
+          // Setelah skor 180 baru sesekali muncul 2 kereta samping + palang tengah
+          if (score > 180) {
+            obstacles.push({ type: 'train', lane: -1, zFront: startZ, length: 380, color: 'blue' });
+            obstacles.push({ type: 'train', lane: 1, zFront: startZ, length: 380, color: 'red' });
+            obstacles.push({ type: 'hurdle', lane: 0, zFront: startZ + 110, length: 30 });
+            addCoinLine(0, startZ + 230, 5, 85, 24);
+            spawnDist = 760 * cfg.spawnScale;
+          } else {
+            const l1 = Math.random() < 0.5 ? -1 : 1;
+            obstacles.push({ type: 'hurdle', lane: l1, zFront: startZ, length: 30 });
+            addCoinLine(0, startZ, 5, 90, 24);
+            spawnDist = 640 * cfg.spawnScale;
+          }
+        }
+        return;
+      }
+
+      // Mode NORMAL & PRO
+      const pattern = Math.floor(Math.random() * 5);
       if (pattern === 0) {
-        // 2 kereta di samping + palang lompat & koin di tengah (gaya klasik)
         obstacles.push({ type: 'train', lane: -1, zFront: startZ, length: 420, color: 'blue' });
         obstacles.push({ type: 'train', lane: 1, zFront: startZ, length: 420, color: 'red' });
         obstacles.push({ type: 'hurdle', lane: 0, zFront: startZ + 100, length: 30 });
         addCoinLine(0, startZ + 220, 5, 85, 26);
-        spawnDist = 700;
+        spawnDist = 700 * cfg.spawnScale;
       } else if (pattern === 1) {
-        // 1 kereta di tengah, koin di salah satu jalur samping
         obstacles.push({ type: 'train', lane: 0, zFront: startZ, length: 440, color: Math.random() < 0.5 ? 'blue' : 'red' });
         const coinLane = Math.random() < 0.5 ? -1 : 1;
         addCoinLine(coinLane, startZ + 40, 5, 85, 26);
-        if (Math.random() < 0.6) {
+        if (Math.random() < 0.55) {
           obstacles.push({ type: 'highbar', lane: -coinLane, zFront: startZ + 180, length: 30 });
         }
-        spawnDist = 660;
+        spawnDist = 660 * cfg.spawnScale;
       } else if (pattern === 2) {
-        // 1 kereta di samping + palang tinggi (slide) di jalur lain
         const trainLane = Math.random() < 0.5 ? -1 : 1;
         obstacles.push({ type: 'train', lane: trainLane, zFront: startZ, length: 400, color: trainLane < 0 ? 'blue' : 'red' });
         obstacles.push({ type: 'highbar', lane: 0, zFront: startZ + 80, length: 30 });
         addCoinLine(0, startZ + 20, 4, 85, 22);
-        spawnDist = 620;
+        spawnDist = 620 * cfg.spawnScale;
       } else if (pattern === 3) {
-        // Rintangan lompat berjejer 2 jalur, 1 jalur bebas + koin
         const openLane = [-1, 0, 1][Math.floor(Math.random() * 3)];
         [-1, 0, 1].forEach((l) => {
           if (l !== openLane) {
@@ -1153,9 +1282,8 @@
             addCoinLine(l, startZ - 40, 5, 85, 26);
           }
         });
-        spawnDist = 540;
+        spawnDist = 560 * cfg.spawnScale;
       } else {
-        // 2 kereta (1 jalur aman dengan koin)
         const safeLane = [-1, 0, 1][Math.floor(Math.random() * 3)];
         [-1, 0, 1].forEach((l) => {
           if (l !== safeLane) {
@@ -1169,7 +1297,7 @@
           }
         });
         addCoinLine(safeLane, startZ + 30, 5, 85, 26);
-        spawnDist = 680;
+        spawnDist = 680 * cfg.spawnScale;
       }
     }
 
@@ -1209,11 +1337,10 @@
     function doSlide() {
       if (currentScreen !== 'game' || isPaused || gameState !== 'PLAYING') return;
       if (!player.grounded) {
-        // Turun cepat ke rel lalu langsung meluncur
         player.vy = -24;
       }
       player.sliding = true;
-      player.slideTimer = 38;
+      player.slideTimer = 50; // durasi meluncur lebih lega
       playSwipeSound();
     }
 
@@ -1243,26 +1370,24 @@
       if (shakeTimer > 0) shakeTimer--;
       if (gameState !== 'PLAYING') return;
 
+      const cfg = DIFF_CONFIG[selectedDiff] || DIFF_CONFIG.easy;
       frameCount++;
-      speed = Math.min(31, 17 + score * 0.0085);
+      speed = Math.min(cfg.maxSpeed, cfg.startSpeed + score * cfg.accel);
       worldDist += speed;
       score += speed * 0.016;
 
       scoreValEl.textContent = String(Math.floor(score)).padStart(5, '0');
 
-      // Gerak awan
       clouds.forEach((c) => {
         c.x += c.spd;
         if (c.x > W + 70) c.x = -80;
       });
 
-      // Interpolasi jalur & kamera mengikuti halus
       const targetX = player.lane * LANE_W;
-      player.wx += (targetX - player.wx) * 0.24;
+      player.wx += (targetX - player.wx) * 0.26;
       player.lean *= 0.84;
       camX += (player.wx * 0.22 - camX) * 0.14;
 
-      // Fisika lompat & meluncur
       if (!player.grounded) {
         player.vy -= player.gravity;
         player.wy += player.vy;
@@ -1277,16 +1402,15 @@
         if (player.slideTimer <= 0) player.sliding = false;
       }
 
-      // Spawn gelombang rintangan
       spawnDist -= speed;
       if (spawnDist <= 0) spawnWave();
 
-      // Update & cek koin
+      // Update & ambil koin (radius lebih ramah)
       for (let i = coins.length - 1; i >= 0; i--) {
         const c = coins[i];
         c.z -= speed;
-        if (!c.collected && c.z < 46 && c.z > -38) {
-          if (Math.abs(player.wx - c.wx) < 58 && Math.abs((player.wy + 40) - c.wy) < 62) {
+        if (!c.collected && c.z < 52 && c.z > -42) {
+          if (Math.abs(player.wx - c.wx) < 64 && Math.abs((player.wy + 45) - c.wy) < 88) {
             c.collected = true;
             coinsCollected++;
             score += 10;
@@ -1297,21 +1421,20 @@
         if (c.z < -160 || c.collected) coins.splice(i, 1);
       }
 
-      // Update & cek tabrakan rintangan
+      // Update & cek tabrakan (hitbox lebih longgar)
       for (let i = obstacles.length - 1; i >= 0; i--) {
         const o = obstacles[i];
         o.zFront -= speed;
         const zBack = o.zFront + o.length;
 
-        // Cek apakah pemain sejajar sumbu Z dengan rintangan
-        if (o.zFront < 32 && zBack > -26) {
+        if (o.zFront < 28 && zBack > -22) {
           const obsX = o.lane * LANE_W;
-          if (Math.abs(player.wx - obsX) < 52) {
+          if (Math.abs(player.wx - obsX) < 46) {
             if (o.type === 'train') {
               triggerGameOver();
               break;
             } else if (o.type === 'hurdle') {
-              if (player.wy < 46) {
+              if (player.wy < 30) {
                 triggerGameOver();
                 break;
               }
@@ -1332,7 +1455,6 @@
     // 9. RENDERING 2.5D KARTOON
     // ==============================
     function drawBackground() {
-      // Langit gradasi cerah
       const skyGrad = ctx.createLinearGradient(0, 0, 0, HORIZON_Y);
       skyGrad.addColorStop(0, '#29B6F6');
       skyGrad.addColorStop(0.65, '#81D4FA');
@@ -1340,7 +1462,6 @@
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, W, HORIZON_Y + 20);
 
-      // Awan putih lembut
       ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
       clouds.forEach((c) => {
         ctx.beginPath();
@@ -1350,7 +1471,6 @@
         ctx.fill();
       });
 
-      // Siluet kota jauh
       ctx.fillStyle = '#93C5FD';
       const buildings = [
         [0, 28, 42], [32, 34, 58], [72, 26, 36], [104, 38, 52],
@@ -1360,13 +1480,11 @@
         ctx.fillRect(bx - camX * 0.05, HORIZON_Y - bh + 4, bw, bh);
       });
 
-      // Tembok pembatas kota & pepohonan kecil
       ctx.fillStyle = '#94A3B8';
       ctx.fillRect(0, HORIZON_Y - 18, W, 22);
       ctx.fillStyle = '#64748B';
       ctx.fillRect(0, HORIZON_Y - 18, W, 3);
 
-      // Pohon sederhana di sisi kiri & kanan
       const trees = [30, 85, 365, 415];
       trees.forEach((tx) => {
         const px = tx - camX * 0.08;
@@ -1378,11 +1496,9 @@
         ctx.fill();
       });
 
-      // Hamparan rumput di sisi kiri & kanan rel
       ctx.fillStyle = '#65A30D';
       ctx.fillRect(0, HORIZON_Y, W, H - HORIZON_Y);
 
-      // Dasar kerikil rel (trapesium perspektif)
       const gFarL = project(-250, 0, MAX_Z);
       const gFarR = project(250, 0, MAX_Z);
       const gNearL = project(-250, 0, -140);
@@ -1407,7 +1523,6 @@
       const sleeperSpacing = 85;
       const offset = worldDist % sleeperSpacing;
 
-      // Bantalan kayu rel bergerak mendekat
       for (let z = MAX_Z; z >= -110; z -= sleeperSpacing) {
         const cz = z - offset;
         if (cz < -110) continue;
@@ -1426,7 +1541,6 @@
         });
       }
 
-      // Batang rel besi untuk 3 jalur
       [-1, 0, 1].forEach((lane) => {
         const cx = lane * LANE_W;
         [-34, 34].forEach((railOffset) => {
@@ -1448,7 +1562,6 @@
         });
       });
 
-      // Cahaya lembut di titik hilang cakrawala
       const vanish = project(0, 15, MAX_Z);
       const glow = ctx.createRadialGradient(vanish.x, vanish.y, 2, vanish.x, vanish.y, 44);
       glow.addColorStop(0, 'rgba(254, 249, 195, 0.85)');
@@ -1466,8 +1579,8 @@
       if (zB < -200) return;
 
       const palette = o.color === 'blue'
-        ? { front: '#2563EB', side: '#1D4ED8', roof: '#60A5FA', stripe: '#93C5FD' }
-        : { front: '#DC2626', side: '#B91C1C', roof: '#F87171', stripe: '#FCA5A5' };
+        ? { front: '#2563EB', side: '#1D4ED8', roof: '#60A5FA' }
+        : { front: '#DC2626', side: '#B91C1C', roof: '#F87171' };
 
       const fBL = project(cx - halfW, 0, zF);
       const fBR = project(cx + halfW, 0, zF);
@@ -1482,7 +1595,6 @@
       ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = Math.max(1, 2.2 * fBL.scale);
 
-      // Sisi samping yang menghadap kamera
       if (cx < camX - 10) {
         ctx.fillStyle = palette.side;
         ctx.beginPath();
@@ -1494,7 +1606,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Jendela samping gelap
         ctx.fillStyle = '#1E293B';
         for (let k = 0; k < 3; k++) {
           const wz1 = zF + 40 + k * 115;
@@ -1542,7 +1653,6 @@
         }
       }
 
-      // Atap kereta
       ctx.fillStyle = palette.roof;
       ctx.beginPath();
       ctx.moveTo(fTL.x, fTL.y);
@@ -1553,7 +1663,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Bagian depan kereta (jika masih di depan kamera)
       if (o.zFront > -220) {
         const fw = fBR.x - fBL.x;
         const fh = fBL.y - fTL.y;
@@ -1562,20 +1671,16 @@
         ctx.fillRect(fTL.x, fTL.y, fw, fh);
         ctx.strokeRect(fTL.x, fTL.y, fw, fh);
 
-        // Kaca depan
         ctx.fillStyle = '#1E293B';
         ctx.fillRect(fTL.x + fw * 0.12, fTL.y + fh * 0.14, fw * 0.76, fh * 0.38);
 
-        // Pantulan kaca
         ctx.fillStyle = 'rgba(255,255,255,0.14)';
         ctx.fillRect(fTL.x + fw * 0.15, fTL.y + fh * 0.17, fw * 0.25, fh * 0.32);
 
-        // Lampu depan kuning
         ctx.fillStyle = '#FDE047';
         ctx.fillRect(fTL.x + fw * 0.12, fTL.y + fh * 0.66, fw * 0.18, fh * 0.11);
         ctx.fillRect(fTL.x + fw * 0.70, fTL.y + fh * 0.66, fw * 0.18, fh * 0.11);
 
-        // Bumper bawah
         ctx.fillStyle = '#334155';
         ctx.fillRect(fTL.x - fw * 0.02, fBL.y - fh * 0.12, fw * 1.04, fh * 0.12);
       }
@@ -1592,7 +1697,6 @@
       const postW = Math.max(3, 8 * pL.scale);
       const boardH = pBoardBot.y - pTop.y;
 
-      // Dua tiang penyangga
       ctx.fillStyle = '#64748B';
       ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = Math.max(1, 2 * pL.scale);
@@ -1601,7 +1705,6 @@
       ctx.fillRect(pR.x - bw * 0.08 - postW, pBoardBot.y, postW, pR.y - pBoardBot.y);
       ctx.strokeRect(pR.x - bw * 0.08 - postW, pBoardBot.y, postW, pR.y - pBoardBot.y);
 
-      // Papan garis merah-putih
       ctx.save();
       ctx.beginPath();
       ctx.rect(pL.x, pTop.y, bw, boardH);
@@ -1640,19 +1743,16 @@
       ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = Math.max(1, 2 * pL.scale);
 
-      // Tiang tinggi kiri & kanan
       ctx.fillStyle = '#475569';
       ctx.fillRect(pL.x, pTop.y, postW, pL.y - pTop.y);
       ctx.strokeRect(pL.x, pTop.y, postW, pL.y - pTop.y);
       ctx.fillRect(pR.x - postW, pTop.y, postW, pR.y - pTop.y);
       ctx.strokeRect(pR.x - postW, pTop.y, postW, pR.y - pTop.y);
 
-      // Papan atas kuning-hitam (tanda harus meluncur/slide)
       ctx.fillStyle = '#FACC15';
       ctx.fillRect(pL.x, pTop.y, bw, signH);
       ctx.strokeRect(pL.x, pTop.y, bw, signH);
 
-      // Panah bawah di papan
       ctx.fillStyle = '#0F172A';
       const midX = (pL.x + pR.x) / 2;
       const midY = pTop.y + signH * 0.5;
@@ -1672,14 +1772,12 @@
       const spin = Math.abs(Math.cos(frameCount * 0.12 + c.z * 0.01));
       const rx = Math.max(r * 0.35, r * spin);
 
-      // Bayangan koin
       const ps = project(c.wx, 0, c.z);
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.beginPath();
       ctx.ellipse(ps.x, ps.y, r * 0.7, r * 0.25, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Badan koin emas
       ctx.fillStyle = '#FACC15';
       ctx.strokeStyle = '#B45309';
       ctx.lineWidth = Math.max(1, 2.2 * p.scale);
@@ -1688,7 +1786,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Lingkaran dalam koin
       ctx.fillStyle = '#FEF08A';
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, rx * 0.58, r * 0.58, 0, 0, Math.PI * 2);
@@ -1700,14 +1797,12 @@
       const pBody = project(player.wx, player.wy, 0);
       const s = pBody.scale;
 
-      // Bayangan di rel (mengecil saat lompat tinggi)
-      const shadowFactor = Math.max(0.45, 1 - player.wy / 220);
+      const shadowFactor = Math.max(0.32, 1 - player.wy / 340);
       ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
       ctx.beginPath();
       ctx.ellipse(pGround.x, pGround.y + 4, 34 * shadowFactor * s, 12 * shadowFactor * s, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Jika pakai Foto Custom
       if (selectedChar === 'custom' && customCharImg) {
         const baseH = player.sliding ? 76 : 126;
         const ratio = customCharImg.naturalWidth / customCharImg.naturalHeight || 1;
@@ -1717,9 +1812,9 @@
         ctx.save();
         ctx.translate(pBody.x, pBody.y - drawH * 0.5);
         const bounce = player.grounded && !player.sliding && gameState === 'PLAYING'
-          ? Math.abs(Math.sin(frameCount * 0.34)) * 7
+          ? Math.abs(Math.sin(frameCount * 0.3)) * 7
           : 0;
-        const tilt = player.lean + (player.grounded && gameState === 'PLAYING' ? Math.sin(frameCount * 0.34) * 0.05 : 0);
+        const tilt = player.lean + (player.grounded && gameState === 'PLAYING' ? Math.sin(frameCount * 0.3) * 0.05 : 0);
         ctx.translate(0, -bounce);
         ctx.rotate(tilt);
         ctx.drawImage(customCharImg, -drawW / 2, -drawH / 2, drawW, drawH);
@@ -1727,9 +1822,8 @@
         return;
       }
 
-      // Karakter Kartun Default (tampak belakang seperti mockup)
       const theme = CHAR_THEMES[selectedChar] || CHAR_THEMES.red;
-      const runCycle = frameCount * 0.34;
+      const runCycle = frameCount * 0.3;
       const bounce = (player.grounded && !player.sliding && gameState === 'PLAYING')
         ? Math.abs(Math.sin(runCycle)) * 6
         : 0;
@@ -1744,9 +1838,7 @@
       ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = 3;
 
-      // Kaki (animasi bergantian)
-      const legSwing = (player.grounded && gameState === 'PLAYING') ? Math.sin(runCycle) * 14 : 6;
-      // Kaki kiri
+      const legSwing = (player.grounded && gameState === 'PLAYING') ? Math.sin(runCycle) * 14 : 8;
       ctx.fillStyle = theme.pants;
       fillRoundRect(-17, -42 + Math.max(0, legSwing * 0.4), 14, 32 - Math.max(0, legSwing * 0.4), 6);
       ctx.fill(); ctx.stroke();
@@ -1754,7 +1846,6 @@
       fillRoundRect(-18, -14 + Math.min(0, legSwing * 0.4), 15, 11, 5);
       ctx.fill(); ctx.stroke();
 
-      // Kaki kanan
       ctx.fillStyle = theme.pants;
       fillRoundRect(3, -42 + Math.max(0, -legSwing * 0.4), 14, 32 - Math.max(0, -legSwing * 0.4), 6);
       ctx.fill(); ctx.stroke();
@@ -1762,20 +1853,17 @@
       fillRoundRect(3, -14 + Math.min(0, -legSwing * 0.4), 15, 11, 5);
       ctx.fill(); ctx.stroke();
 
-      // Lengan kiri & kanan
-      const armSwing = (player.grounded && gameState === 'PLAYING') ? Math.sin(runCycle) * 8 : -8;
+      const armSwing = (player.grounded && gameState === 'PLAYING') ? Math.sin(runCycle) * 8 : -12;
       ctx.fillStyle = theme.shirt;
       fillRoundRect(-31, -78 + armSwing * 0.5, 12, 24, 6);
       ctx.fill(); ctx.stroke();
       fillRoundRect(19, -78 - armSwing * 0.5, 12, 24, 6);
       ctx.fill(); ctx.stroke();
 
-      // Badan / baju
       ctx.fillStyle = theme.shirt;
       fillRoundRect(-21, -84, 42, 46, 12);
       ctx.fill(); ctx.stroke();
 
-      // Tas ransel di punggung
       ctx.fillStyle = theme.bag;
       fillRoundRect(-16, -80, 32, 38, 9);
       ctx.fill(); ctx.stroke();
@@ -1783,7 +1871,6 @@
       fillRoundRect(-11, -62, 22, 16, 5);
       ctx.fill(); ctx.stroke();
 
-      // Kepala & telinga
       ctx.fillStyle = '#FDE68A';
       ctx.beginPath();
       ctx.arc(-22, -104, 5, 0, Math.PI * 2);
@@ -1794,20 +1881,17 @@
       ctx.arc(0, -105, 22, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
 
-      // Rambut belakang
       ctx.fillStyle = '#451A03';
       ctx.beginPath();
       ctx.arc(0, -103, 21, 0.15 * Math.PI, 0.85 * Math.PI);
       ctx.fill();
 
-      // Topi baseball tampak belakang
       ctx.fillStyle = theme.cap;
       ctx.beginPath();
       ctx.arc(0, -108, 22, Math.PI, 0);
       ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      // Strap belakang topi
       ctx.fillStyle = theme.capBand;
       fillRoundRect(-10, -112, 20, 6, 3);
       ctx.fill(); ctx.stroke();
@@ -1827,7 +1911,6 @@
       drawBackground();
       drawTracks();
 
-      // Kumpulkan semua objek untuk diurutkan dari terjauh ke terdekat
       const renderList = [];
       obstacles.forEach((o) => renderList.push({ kind: 'obs', sortZ: o.zFront, data: o }));
       coins.forEach((c) => renderList.push({ kind: 'coin', sortZ: c.z, data: c }));
@@ -1877,7 +1960,7 @@
       if (swipeConsumed || e.touches.length === 0) return;
       const dx = e.touches[0].clientX - touchStartX;
       const dy = e.touches[0].clientY - touchStartY;
-      const threshold = 26;
+      const threshold = 20;
 
       if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
         swipeConsumed = true;
