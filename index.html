@@ -198,7 +198,6 @@
       color: #94A3B8;
     }
 
-    /* Pemilih Level Kesulitan */
     .diff-section {
       margin-bottom: 14px;
       text-align: left;
@@ -296,7 +295,6 @@
       touch-action: none;
     }
 
-    /* HUD Atas */
     .hud-top {
       position: absolute;
       top: 12px;
@@ -407,7 +405,6 @@
     }
     .swipe-hint.hidden { opacity: 0; }
 
-    /* Overlay Game Over */
     .gameover-overlay {
       position: absolute;
       inset: 0;
@@ -663,7 +660,6 @@
         </div>
       </div>
 
-      <!-- Pilihan Level (Default: EASY) -->
       <div class="diff-section">
         <span class="diff-label">Level Kecepatan:</span>
         <div class="diff-row">
@@ -702,7 +698,7 @@
 
       <canvas id="gameCanvas" width="450" height="800"></canvas>
 
-      <div class="swipe-hint" id="swipeHint">Geser ← → Pindah Rel &bull; ↑ Lompat &bull; ↓ Meluncur</div>
+      <div class="swipe-hint" id="swipeHint">Geser ← → Pindah Rel &bull; ↑ Lompat (Naik Kereta) &bull; ↓ Meluncur</div>
 
       <div class="gameover-overlay" id="gameOverOverlay">
         <div class="gameover-card">
@@ -841,7 +837,7 @@
 
     let currentScreen = 'splash';
     let selectedChar = null;
-    let selectedDiff = 'easy'; // default EASY
+    let selectedDiff = 'easy';
 
     const DIFF_CONFIG = {
       easy:   { label: 'EASY',   color: '#86EFAC', startSpeed: 10.5, maxSpeed: 17.5, accel: 0.0035, spawnScale: 1.55 },
@@ -1078,6 +1074,7 @@
     const FOV = 400;
     const LANE_W = 132;
     const MAX_Z = 2200;
+    const TRAIN_H = 128; // tinggi atap mobil/kereta tempat mendarat
 
     const scoreValEl = document.getElementById('scoreVal');
     const coinValEl = document.getElementById('coinVal');
@@ -1100,11 +1097,11 @@
     let camX = 0;
     let shakeTimer = 0;
 
-    // Lompatan dibuat lebih tinggi & melayang lebih lama agar mudah dimainkan
     const player = {
       lane: 0,
       wx: 0,
       wy: 0,
+      floorY: 0,      // 0 di rel, 128 saat berdiri di atas atap kereta
       vy: 0,
       gravity: 0.78,
       jumpPower: 20.5,
@@ -1172,6 +1169,7 @@
       player.lane = 0;
       player.wx = 0;
       player.wy = 0;
+      player.floorY = 0;
       player.vy = 0;
       player.grounded = true;
       player.sliding = false;
@@ -1210,36 +1208,34 @@
       const cfg = DIFF_CONFIG[selectedDiff] || DIFF_CONFIG.easy;
       const startZ = MAX_Z;
 
-      // Mode EASY: pola rintangan lebih renggang & ramah anak
       if (selectedDiff === 'easy') {
         const easyPattern = Math.floor(Math.random() * 4);
         if (easyPattern === 0) {
-          // 1 palang lompat di jalur acak + koin melengkung di atasnya
           const l = [-1, 0, 1][Math.floor(Math.random() * 3)];
           obstacles.push({ type: 'hurdle', lane: l, zFront: startZ, length: 30 });
           addCoinLine(l, startZ - 90, 3, 90, 95);
           spawnDist = 660 * cfg.spawnScale;
         } else if (easyPattern === 1) {
-          // 1 kereta saja di satu jalur, 2 jalur lain bebas + koin
+          // 1 kereta + koin bonus di atas atapnya untuk melatih lompat ke atap
           const trainLane = [-1, 0, 1][Math.floor(Math.random() * 3)];
-          obstacles.push({ type: 'train', lane: trainLane, zFront: startZ, length: 360, color: trainLane <= 0 ? 'blue' : 'red' });
+          obstacles.push({ type: 'train', lane: trainLane, zFront: startZ, length: 380, color: trainLane <= 0 ? 'blue' : 'red' });
+          addCoinLine(trainLane, startZ + 50, 4, 80, TRAIN_H + 26);
           const safeLanes = [-1, 0, 1].filter((x) => x !== trainLane);
           const coinLane = safeLanes[Math.floor(Math.random() * safeLanes.length)];
-          addCoinLine(coinLane, startZ + 20, 5, 90, 24);
+          addCoinLine(coinLane, startZ + 20, 4, 90, 24);
           spawnDist = 700 * cfg.spawnScale;
         } else if (easyPattern === 2) {
-          // 1 palang kuning (slide) + 2 jalur lain aman
           const barLane = [-1, 0, 1][Math.floor(Math.random() * 3)];
           obstacles.push({ type: 'highbar', lane: barLane, zFront: startZ, length: 30 });
           addCoinLine(barLane, startZ - 40, 4, 85, 22);
           spawnDist = 660 * cfg.spawnScale;
         } else {
-          // Setelah skor 180 baru sesekali muncul 2 kereta samping + palang tengah
           if (score > 180) {
-            obstacles.push({ type: 'train', lane: -1, zFront: startZ, length: 380, color: 'blue' });
-            obstacles.push({ type: 'train', lane: 1, zFront: startZ, length: 380, color: 'red' });
+            obstacles.push({ type: 'train', lane: -1, zFront: startZ, length: 400, color: 'blue' });
+            obstacles.push({ type: 'train', lane: 1, zFront: startZ, length: 400, color: 'red' });
             obstacles.push({ type: 'hurdle', lane: 0, zFront: startZ + 110, length: 30 });
-            addCoinLine(0, startZ + 230, 5, 85, 24);
+            addCoinLine(-1, startZ + 60, 4, 80, TRAIN_H + 26);
+            addCoinLine(0, startZ + 230, 4, 85, 24);
             spawnDist = 760 * cfg.spawnScale;
           } else {
             const l1 = Math.random() < 0.5 ? -1 : 1;
@@ -1251,16 +1247,17 @@
         return;
       }
 
-      // Mode NORMAL & PRO
       const pattern = Math.floor(Math.random() * 5);
       if (pattern === 0) {
         obstacles.push({ type: 'train', lane: -1, zFront: startZ, length: 420, color: 'blue' });
         obstacles.push({ type: 'train', lane: 1, zFront: startZ, length: 420, color: 'red' });
         obstacles.push({ type: 'hurdle', lane: 0, zFront: startZ + 100, length: 30 });
+        addCoinLine(1, startZ + 60, 4, 85, TRAIN_H + 26);
         addCoinLine(0, startZ + 220, 5, 85, 26);
         spawnDist = 700 * cfg.spawnScale;
       } else if (pattern === 1) {
         obstacles.push({ type: 'train', lane: 0, zFront: startZ, length: 440, color: Math.random() < 0.5 ? 'blue' : 'red' });
+        addCoinLine(0, startZ + 60, 4, 85, TRAIN_H + 26);
         const coinLane = Math.random() < 0.5 ? -1 : 1;
         addCoinLine(coinLane, startZ + 40, 5, 85, 26);
         if (Math.random() < 0.55) {
@@ -1340,7 +1337,7 @@
         player.vy = -24;
       }
       player.sliding = true;
-      player.slideTimer = 50; // durasi meluncur lebih lega
+      player.slideTimer = 50;
       playSwipeSound();
     }
 
@@ -1363,7 +1360,7 @@
     }
 
     // ==============================
-    // 8. UPDATE LOOP
+    // 8. UPDATE LOOP (FISIKA ATAP KERETA)
     // ==============================
     function update() {
       if (currentScreen !== 'game' || isPaused) return;
@@ -1388,15 +1385,6 @@
       player.lean *= 0.84;
       camX += (player.wx * 0.22 - camX) * 0.14;
 
-      if (!player.grounded) {
-        player.vy -= player.gravity;
-        player.wy += player.vy;
-        if (player.wy <= 0) {
-          player.wy = 0;
-          player.vy = 0;
-          player.grounded = true;
-        }
-      }
       if (player.sliding) {
         player.slideTimer--;
         if (player.slideTimer <= 0) player.sliding = false;
@@ -1405,7 +1393,59 @@
       spawnDist -= speed;
       if (spawnDist <= 0) spawnWave();
 
-      // Update & ambil koin (radius lebih ramah)
+      // Geser rintangan & cek tabrakan / pendaratan atap
+      let supportY = 0;
+      let crashed = false;
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.zFront -= speed;
+        const zBack = o.zFront + o.length;
+
+        if (!crashed && o.zFront < 30 && zBack > -24) {
+          const obsX = o.lane * LANE_W;
+          if (Math.abs(player.wx - obsX) < 50) {
+            if (o.type === 'train') {
+              // Toleransi mendarat di atas atap kereta (ketinggian >= 92 langsung naik ke atap)
+              if (player.wy >= TRAIN_H - 36) {
+                supportY = Math.max(supportY, TRAIN_H);
+              } else {
+                crashed = true;
+              }
+            } else if (o.type === 'hurdle') {
+              if (player.wy < 30) crashed = true;
+            } else if (o.type === 'highbar') {
+              if (!player.sliding && player.wy < 110) crashed = true;
+            }
+          }
+        }
+
+        if (zBack < -260) obstacles.splice(i, 1);
+      }
+
+      if (crashed) {
+        triggerGameOver();
+        return;
+      }
+
+      // Fisika vertikal mengikuti permukaan lantai atau atap kereta (supportY)
+      player.floorY = supportY;
+      if (player.wy > supportY || player.vy > 0) {
+        player.grounded = false;
+        player.vy -= player.gravity;
+        player.wy += player.vy;
+        if (player.wy <= supportY) {
+          player.wy = supportY;
+          player.vy = 0;
+          player.grounded = true;
+        }
+      } else {
+        player.wy = supportY;
+        player.vy = 0;
+        player.grounded = true;
+      }
+
+      // Update & ambil koin (di rel maupun di atas atap kereta)
       for (let i = coins.length - 1; i >= 0; i--) {
         const c = coins[i];
         c.z -= speed;
@@ -1419,35 +1459,6 @@
           }
         }
         if (c.z < -160 || c.collected) coins.splice(i, 1);
-      }
-
-      // Update & cek tabrakan (hitbox lebih longgar)
-      for (let i = obstacles.length - 1; i >= 0; i--) {
-        const o = obstacles[i];
-        o.zFront -= speed;
-        const zBack = o.zFront + o.length;
-
-        if (o.zFront < 28 && zBack > -22) {
-          const obsX = o.lane * LANE_W;
-          if (Math.abs(player.wx - obsX) < 46) {
-            if (o.type === 'train') {
-              triggerGameOver();
-              break;
-            } else if (o.type === 'hurdle') {
-              if (player.wy < 30) {
-                triggerGameOver();
-                break;
-              }
-            } else if (o.type === 'highbar') {
-              if (!player.sliding) {
-                triggerGameOver();
-                break;
-              }
-            }
-          }
-        }
-
-        if (zBack < -260) obstacles.splice(i, 1);
       }
     }
 
@@ -1573,7 +1584,6 @@
     function drawTrain(o) {
       const cx = o.lane * LANE_W;
       const halfW = 54;
-      const trainH = 128;
       const zF = Math.max(-220, o.zFront);
       const zB = o.zFront + o.length;
       if (zB < -200) return;
@@ -1584,13 +1594,13 @@
 
       const fBL = project(cx - halfW, 0, zF);
       const fBR = project(cx + halfW, 0, zF);
-      const fTL = project(cx - halfW, trainH, zF);
-      const fTR = project(cx + halfW, trainH, zF);
+      const fTL = project(cx - halfW, TRAIN_H, zF);
+      const fTR = project(cx + halfW, TRAIN_H, zF);
 
       const bBL = project(cx - halfW, 0, zB);
       const bBR = project(cx + halfW, 0, zB);
-      const bTL = project(cx - halfW, trainH, zB);
-      const bTR = project(cx + halfW, trainH, zB);
+      const bTL = project(cx - halfW, TRAIN_H, zB);
+      const bTR = project(cx + halfW, TRAIN_H, zB);
 
       ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = Math.max(1, 2.2 * fBL.scale);
@@ -1772,7 +1782,9 @@
       const spin = Math.abs(Math.cos(frameCount * 0.12 + c.z * 0.01));
       const rx = Math.max(r * 0.35, r * spin);
 
-      const ps = project(c.wx, 0, c.z);
+      // Bayangan koin mengikuti lantai rel atau atap kereta
+      const shadowBaseY = c.wy >= TRAIN_H ? TRAIN_H : 0;
+      const ps = project(c.wx, shadowBaseY, c.z);
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.beginPath();
       ctx.ellipse(ps.x, ps.y, r * 0.7, r * 0.25, 0, 0, Math.PI * 2);
@@ -1793,14 +1805,16 @@
     }
 
     function drawPlayer() {
-      const pGround = project(player.wx, 0, 0);
+      // Bayangan selalu menempel di permukaan pijakan aktif (rel atau atap kereta)
+      const pShadow = project(player.wx, player.floorY, 0);
       const pBody = project(player.wx, player.wy, 0);
       const s = pBody.scale;
 
-      const shadowFactor = Math.max(0.32, 1 - player.wy / 340);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      const airGap = Math.max(0, player.wy - player.floorY);
+      const shadowFactor = Math.max(0.32, 1 - airGap / 300);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
       ctx.beginPath();
-      ctx.ellipse(pGround.x, pGround.y + 4, 34 * shadowFactor * s, 12 * shadowFactor * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(pShadow.x, pShadow.y + 4, 34 * shadowFactor * s, 12 * shadowFactor * s, 0, 0, Math.PI * 2);
       ctx.fill();
 
       if (selectedChar === 'custom' && customCharImg) {
@@ -1911,14 +1925,18 @@
       drawBackground();
       drawTracks();
 
-      const renderList = [];
-      obstacles.forEach((o) => renderList.push({ kind: 'obs', sortZ: o.zFront, data: o }));
-      coins.forEach((c) => renderList.push({ kind: 'coin', sortZ: c.z, data: c }));
-      renderList.push({ kind: 'player', sortZ: 0 });
+      const playerAboveRoof = player.wy >= TRAIN_H - 36;
 
-      renderList.sort((a, b) => b.sortZ - a.sortZ);
+      // Layer 1: Rintangan, koin rel, dan karakter (jika sedang di rel)
+      const groundLayer = [];
+      obstacles.forEach((o) => groundLayer.push({ kind: 'obs', sortZ: o.zFront, data: o }));
+      coins.forEach((c) => {
+        if (c.wy < TRAIN_H) groundLayer.push({ kind: 'coin', sortZ: c.z, data: c });
+      });
+      if (!playerAboveRoof) groundLayer.push({ kind: 'player', sortZ: 0 });
 
-      renderList.forEach((item) => {
+      groundLayer.sort((a, b) => b.sortZ - a.sortZ);
+      groundLayer.forEach((item) => {
         if (item.kind === 'obs') {
           const o = item.data;
           if (o.type === 'train') drawTrain(o);
@@ -1929,6 +1947,19 @@
         } else {
           drawPlayer();
         }
+      });
+
+      // Layer 2: Koin di atas atap kereta & karakter saat melompat/berlari di atas atap
+      const roofLayer = [];
+      coins.forEach((c) => {
+        if (c.wy >= TRAIN_H) roofLayer.push({ kind: 'coin', sortZ: c.z, data: c });
+      });
+      if (playerAboveRoof) roofLayer.push({ kind: 'player', sortZ: 0 });
+
+      roofLayer.sort((a, b) => b.sortZ - a.sortZ);
+      roofLayer.forEach((item) => {
+        if (item.kind === 'coin') drawCoin(item.data);
+        else drawPlayer();
       });
 
       ctx.restore();
@@ -2110,7 +2141,7 @@
       const file = e.target.files[0];
       if (!file) return;
       await saveAsset('overAudio', file);
-      await loadAudioBlob(file, 'over');
+      await loadAudioBlob(overBlob, 'over');
       overAudioStatus.textContent = 'Suara kalah tersimpan (' + file.name + ')';
       playGameOverSound();
     });
