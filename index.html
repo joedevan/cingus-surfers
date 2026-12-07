@@ -375,7 +375,7 @@
       color: #FFFFFF;
       height: 38px;
       min-width: 38px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 11px;
       font-size: 15px;
       font-weight: 700;
@@ -692,6 +692,7 @@
             <span class="score-val" id="scoreVal">00000</span>
             <span class="coin-val">🪙 <span id="coinVal">0</span></span>
           </div>
+          <button class="btn-hud" id="btnBgmToggle" aria-label="Musik Backsound">🔊</button>
           <button class="btn-hud" id="btnSettingsGame" aria-label="Pengaturan">⚙️</button>
         </div>
       </div>
@@ -732,7 +733,7 @@
   <div class="modal-overlay" id="settingsModal">
     <div class="modal">
       <h2>Pengaturan Foto & Suara</h2>
-      <p class="desc">Foto dan rekaman suara disimpan lokal di HP ini saja (tidak diunggah ke internet).</p>
+      <p class="desc">Foto dan rekaman suara custom disimpan lokal di HP ini saja (tidak diunggah ke internet).</p>
 
       <div class="field">
         <label for="inputTitle">Nama Game</label>
@@ -758,6 +759,12 @@
         <label for="inputOverAudio">Rekaman Suara Kalah / Nabrak (Opsional)</label>
         <input type="file" id="inputOverAudio" accept="audio/*" />
         <span class="status-badge" id="overAudioStatus"></span>
+      </div>
+
+      <div class="field">
+        <label for="inputBgmAudio">Ganti Musik Backsound (Default: bgm.mp3)</label>
+        <input type="file" id="inputBgmAudio" accept="audio/*" />
+        <span class="status-badge" id="bgmAudioStatus"></span>
       </div>
 
       <div class="modal-actions">
@@ -860,7 +867,7 @@
     });
 
     // ==============================
-    // 4. AUDIO ENGINE ("CINGUS" + CUSTOM)
+    // 4. AUDIO ENGINE & BACKSOUND (BGM)
     // ==============================
     let audioCtx = null;
     const customAudio = {
@@ -869,6 +876,57 @@
       overBuffer: null,
       overUrl: null
     };
+
+    // Backsound utama (default ./bgm.mp3 di repositori)
+    const bgmAudio = new Audio('./bgm.mp3');
+    bgmAudio.loop = true;
+    bgmAudio.volume = 0.38;
+    bgmAudio.preload = 'auto';
+
+    let bgmMuted = localStorage.getItem('cs_bgm_muted') === 'true';
+    const btnBgmToggle = document.getElementById('btnBgmToggle');
+
+    function updateBgmIcon() {
+      btnBgmToggle.textContent = bgmMuted ? '🔇' : '🔊';
+    }
+    updateBgmIcon();
+
+    function playBgm(resetTime = false) {
+      if (resetTime) {
+        try { bgmAudio.currentTime = 0; } catch (e) {}
+      }
+      if (bgmMuted) return;
+      bgmAudio.play().catch(() => {});
+    }
+
+    function pauseBgm() {
+      bgmAudio.pause();
+    }
+
+    function stopBgm() {
+      bgmAudio.pause();
+      try { bgmAudio.currentTime = 0; } catch (e) {}
+    }
+
+    btnBgmToggle.addEventListener('click', () => {
+      bgmMuted = !bgmMuted;
+      localStorage.setItem('cs_bgm_muted', String(bgmMuted));
+      updateBgmIcon();
+      if (bgmMuted) {
+        pauseBgm();
+      } else if (currentScreen === 'game' && gameState === 'PLAYING' && !isPaused) {
+        playBgm(false);
+      }
+    });
+
+    // Otomatis jeda backsound saat layar HP mati atau pindah aplikasi
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        pauseBgm();
+      } else if (currentScreen === 'game' && gameState === 'PLAYING' && !isPaused) {
+        playBgm(false);
+      }
+    });
 
     let cachedIdVoice = null;
     function loadTtsVoices() {
@@ -894,6 +952,11 @@
     async function loadAudioBlob(blob, type) {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
+      if (type === 'bgm') {
+        bgmAudio.src = url;
+        bgmAudio.load();
+        return;
+      }
       if (type === 'jump') customAudio.jumpUrl = url;
       if (type === 'over') customAudio.overUrl = url;
       try {
@@ -1056,6 +1119,7 @@
 
     document.getElementById('btnBackSelect').addEventListener('click', () => {
       gameState = 'IDLE';
+      stopBgm();
       gameOverOverlay.classList.remove('open');
       showScreen('select');
     });
@@ -1074,7 +1138,7 @@
     const FOV = 400;
     const LANE_W = 132;
     const MAX_Z = 2200;
-    const TRAIN_H = 128; // tinggi atap mobil/kereta tempat mendarat
+    const TRAIN_H = 128;
 
     const scoreValEl = document.getElementById('scoreVal');
     const coinValEl = document.getElementById('coinVal');
@@ -1101,7 +1165,7 @@
       lane: 0,
       wx: 0,
       wy: 0,
-      floorY: 0,      // 0 di rel, 128 saat berdiri di atas atap kereta
+      floorY: 0,
       vy: 0,
       gravity: 0.78,
       jumpPower: 20.5,
@@ -1190,6 +1254,7 @@
 
       isPaused = false;
       gameState = 'PLAYING';
+      playBgm(true);
     }
 
     function addCoinLine(lane, startZ, count, spacing, yHeight) {
@@ -1216,7 +1281,6 @@
           addCoinLine(l, startZ - 90, 3, 90, 95);
           spawnDist = 660 * cfg.spawnScale;
         } else if (easyPattern === 1) {
-          // 1 kereta + koin bonus di atas atapnya untuk melatih lompat ke atap
           const trainLane = [-1, 0, 1][Math.floor(Math.random() * 3)];
           obstacles.push({ type: 'train', lane: trainLane, zFront: startZ, length: 380, color: trainLane <= 0 ? 'blue' : 'red' });
           addCoinLine(trainLane, startZ + 50, 4, 80, TRAIN_H + 26);
@@ -1345,6 +1409,7 @@
       gameState = 'GAMEOVER';
       gameOverTime = performance.now();
       shakeTimer = 14;
+      pauseBgm();
       const finalScore = Math.floor(score);
       if (finalScore > highScore) {
         highScore = finalScore;
@@ -1393,7 +1458,6 @@
       spawnDist -= speed;
       if (spawnDist <= 0) spawnWave();
 
-      // Geser rintangan & cek tabrakan / pendaratan atap
       let supportY = 0;
       let crashed = false;
 
@@ -1406,7 +1470,6 @@
           const obsX = o.lane * LANE_W;
           if (Math.abs(player.wx - obsX) < 50) {
             if (o.type === 'train') {
-              // Toleransi mendarat di atas atap kereta (ketinggian >= 92 langsung naik ke atap)
               if (player.wy >= TRAIN_H - 36) {
                 supportY = Math.max(supportY, TRAIN_H);
               } else {
@@ -1428,7 +1491,6 @@
         return;
       }
 
-      // Fisika vertikal mengikuti permukaan lantai atau atap kereta (supportY)
       player.floorY = supportY;
       if (player.wy > supportY || player.vy > 0) {
         player.grounded = false;
@@ -1445,7 +1507,6 @@
         player.grounded = true;
       }
 
-      // Update & ambil koin (di rel maupun di atas atap kereta)
       for (let i = coins.length - 1; i >= 0; i--) {
         const c = coins[i];
         c.z -= speed;
@@ -1782,7 +1843,6 @@
       const spin = Math.abs(Math.cos(frameCount * 0.12 + c.z * 0.01));
       const rx = Math.max(r * 0.35, r * spin);
 
-      // Bayangan koin mengikuti lantai rel atau atap kereta
       const shadowBaseY = c.wy >= TRAIN_H ? TRAIN_H : 0;
       const ps = project(c.wx, shadowBaseY, c.z);
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
@@ -1805,7 +1865,6 @@
     }
 
     function drawPlayer() {
-      // Bayangan selalu menempel di permukaan pijakan aktif (rel atau atap kereta)
       const pShadow = project(player.wx, player.floorY, 0);
       const pBody = project(player.wx, player.wy, 0);
       const s = pBody.scale;
@@ -1927,7 +1986,6 @@
 
       const playerAboveRoof = player.wy >= TRAIN_H - 36;
 
-      // Layer 1: Rintangan, koin rel, dan karakter (jika sedang di rel)
       const groundLayer = [];
       obstacles.forEach((o) => groundLayer.push({ kind: 'obs', sortZ: o.zFront, data: o }));
       coins.forEach((c) => {
@@ -1949,7 +2007,6 @@
         }
       });
 
-      // Layer 2: Koin di atas atap kereta & karakter saat melompat/berlari di atas atap
       const roofLayer = [];
       coins.forEach((c) => {
         if (c.wy >= TRAIN_H) roofLayer.push({ kind: 'coin', sortZ: c.z, data: c });
@@ -2027,6 +2084,7 @@
     document.getElementById('btnGoChar').addEventListener('click', () => {
       gameOverOverlay.classList.remove('open');
       gameState = 'IDLE';
+      stopBgm();
       showScreen('select');
     });
 
@@ -2048,9 +2106,12 @@
     const jumpAudioStatus = document.getElementById('jumpAudioStatus');
     const inputOverAudio = document.getElementById('inputOverAudio');
     const overAudioStatus = document.getElementById('overAudioStatus');
+    const inputBgmAudio = document.getElementById('inputBgmAudio');
+    const bgmAudioStatus = document.getElementById('bgmAudioStatus');
 
     function openSettings() {
       isPaused = true;
+      pauseBgm();
       modal.classList.add('open');
     }
 
@@ -2064,6 +2125,9 @@
       localStorage.setItem('cs_title', newTitle);
       modal.classList.remove('open');
       isPaused = false;
+      if (currentScreen === 'game' && gameState === 'PLAYING') {
+        playBgm(false);
+      }
     });
 
     function applyCharBlob(blob, autoSelect = false) {
@@ -2118,6 +2182,12 @@
           await loadAudioBlob(overBlob, 'over');
           overAudioStatus.textContent = 'Suara kalah custom aktif';
         }
+
+        const bgmBlob = await getAsset('bgmAudio');
+        if (bgmBlob) {
+          await loadAudioBlob(bgmBlob, 'bgm');
+          bgmAudioStatus.textContent = 'Backsound custom aktif';
+        }
       } catch (e) {}
     }
 
@@ -2141,9 +2211,17 @@
       const file = e.target.files[0];
       if (!file) return;
       await saveAsset('overAudio', file);
-      await loadAudioBlob(overBlob, 'over');
+      await loadAudioBlob(file, 'over');
       overAudioStatus.textContent = 'Suara kalah tersimpan (' + file.name + ')';
       playGameOverSound();
+    });
+
+    inputBgmAudio.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      await saveAsset('bgmAudio', file);
+      await loadAudioBlob(file, 'bgm');
+      bgmAudioStatus.textContent = 'Backsound tersimpan (' + file.name + ')';
     });
 
     btnResetAssets.addEventListener('click', async () => {
@@ -2154,11 +2232,16 @@
       customAudio.jumpUrl = null;
       customAudio.overBuffer = null;
       customAudio.overUrl = null;
+      stopBgm();
+      bgmAudio.src = './bgm.mp3';
+      bgmAudio.load();
       jumpAudioStatus.textContent = '';
       overAudioStatus.textContent = '';
+      bgmAudioStatus.textContent = '';
       inputCharImg.value = '';
       inputJumpAudio.value = '';
       inputOverAudio.value = '';
+      inputBgmAudio.value = '';
       inputTitle.value = 'CINGUS';
       titleDisplay.textContent = 'CINGUS';
       splashTitle.textContent = 'CINGUS SURFERS';
