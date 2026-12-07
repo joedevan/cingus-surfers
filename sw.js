@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cingus-surfers-v3';
+const CACHE_NAME = 'cingus-surfers-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,10 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_ASSETS);
+      await cache.add('./bgm.mp3').catch(() => {});
+    })
   );
   self.skipWaiting();
 });
